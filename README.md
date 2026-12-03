@@ -24,14 +24,19 @@ igual ao template.
 
 ## Fotos
 
-Por padrão as duas fotos (quarto e reflexo do vidro, 5504 × 3072) vêm do CDN do Framer.
-Para não depender dele:
+A foto do quarto fica em `public/room/quarto.webp` (com versões menores ao lado). Para trocar:
 
 ```bash
-npm run baixar-fotos
+npm run preparar-foto -- "caminho/da/foto.png"
 ```
 
-Depois troque `FOTOS_LOCAIS` para `true` em `lib/crt-config.ts`.
+Depois ajuste em `lib/crt-config.ts`:
+
+- `LARGURA` e `ALTURA`: o tamanho da foto (o script mostra no final).
+- `MEDIDAS`: onde ficam o vidro do monitor, o botão de ligar e o LED, em pixels da foto. Se a foto
+  nova for só uma versão ampliada da mesma imagem, não precisa mexer: as posições acompanham.
+
+A foto precisa mostrar o monitor de frente, com a tela apagada (o site desenha a tela por cima).
 
 ## Ajustes
 
@@ -55,13 +60,13 @@ app/globals.css         base da página e da tela provisória
 components/CRTScreen.tsx  o monitor (código do template, sem dependências do Framer)
 lib/crt-config.ts       fotos, cor e efeitos
 lib/crt-intro.ts        zoom de introdução
-scripts/baixar-fotos.mjs
+scripts/preparar-foto.mjs  converte a foto do quarto para public/room/
 ```
 
 ## Licença
 
-O código do monitor e as fotos vêm do template Nostalgia Computer, remixado na conta do dono deste
-projeto. A licença do template é limitada (termos da comunidade do Framer): uso no seu próprio site,
+O código do monitor vem do template Nostalgia Computer, remixado na conta do dono deste projeto (a
+foto do quarto é própria, gerada por IA). A licença do template é limitada (termos da comunidade do Framer): uso no seu próprio site,
 sem revender nem redistribuir.
 
 # xp-win-portifolio

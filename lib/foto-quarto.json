@@ -1,0 +1,29 @@
+{
+  "largura": 6688,
+  "altura": 3764,
+  "base": 1672,
+  "tela": {
+    "x": 667,
+    "y": 260,
+    "largura": 314,
+    "altura": 240
+  },
+  "botao": {
+    "x": 824,
+    "y": 558,
+    "largura": 30,
+    "altura": 30,
+    "raio": 15
+  },
+  "led": {
+    "x": 878,
+    "y": 560,
+    "tamanho": 5
+  },
+  "vidro": {
+    "x": 655,
+    "y": 247,
+    "largura": 337,
+    "altura": 267
+  }
+}

@@ -25,6 +25,21 @@ type Props = {
     scrH: number
     pwrX: number
     pwrY: number
+    // power button hit area and LED, in photo pixels (defaults: the template's photo)
+    pwrW?: number
+    pwrH?: number
+    pwrR?: number
+    ledX?: number
+    ledY?: number
+    ledSize?: number
+    // Room mode only: a CSS filter laid over the page so it sits in the photo's light (e.g. "brightness(.85)"),
+    // and how deep the glass looks set into the bezel (0 to 10, an inner shadow round the edges)
+    roomMatch?: string
+    recess?: number
+    // a small copy of the room photo, shown stretched while the full photo loads
+    roomPreview?: string
+    // what shows through the photo's cut-out glass round the page (the dark tube past the picture's edge)
+    glassColor?: string
     screenSize: number
     roomFrom: number
     layoutWidth: number
@@ -185,9 +200,12 @@ function css(p: Props) {
     const soft = `0 0 ${n(3 * g, 2)}px ${mix("currentColor", 60)},0 0 ${n(14 * g, 2)}px ${mix("currentColor", 40)}`
     const head = `0 0 ${n(2 * g, 2)}px color-mix(in srgb,currentColor 90%,white),0 0 ${n(16 * g, 2)}px ${mix("currentColor", 72)},0 0 ${n(52 * g, 2)}px ${mix("currentColor", 38)}`
     const sg = Math.max(0, p.screenGlow)
+    const PW = p.pwrW ?? 76, PH = p.pwrH ?? 36, PR = p.pwrR ?? 6
+    const LX = p.ledX ?? p.pwrX + 68, LY = p.ledY ?? p.pwrY, LS = p.ledSize ?? 10
+    const RC = Math.max(0, Math.min(10, p.recess ?? 0)) / 10
     // a small copy of the room photo from Framer's image server, shown while the full photo loads
     const src = p.roomPhoto && p.roomPhoto.src ? p.roomPhoto.src : ""
-    const small = /^https:\/\/framerusercontent\.com\/images\//.test(src) ? src.split("?")[0] + "?scale-down-to=512" : ""
+    const small = p.roomPreview || (/^https:\/\/framerusercontent\.com\/images\//.test(src) ? src.split("?")[0] + "?scale-down-to=512" : "")
     return `
 @property --crt-f{syntax:"<number>";inherits:true;initial-value:${startRoom ? RV : F}}
 @property --crt-fw{syntax:"<number>";inherits:true;initial-value:${startRoom ? 50 : 78}}
@@ -211,6 +229,7 @@ ${room ? `@media not all and ${roomQuery(p.roomFrom)}` : "@media all"}{
 :where(.crt-root)>div,:where(.crt-sc)>div{position:absolute;inset:0}
 .crt-sc,.crt-bloom{position:absolute;inset:var(--crt-bz)}
 .crt-room{display:none}
+.crt-sc>:is(.crt-match,.crt-recess,.crt-edge){display:none}
 @keyframes crt-warm{0%{-webkit-backdrop-filter:${WARM[0]};backdrop-filter:${WARM[0]}}28%{-webkit-backdrop-filter:${WARM[1]};backdrop-filter:${WARM[1]}}62%{-webkit-backdrop-filter:${WARM[2]};backdrop-filter:${WARM[2]}}100%{-webkit-backdrop-filter:${WARM[3]};backdrop-filter:${WARM[3]}}}
 .crt-tube.warm{animation:crt-warm 1.9s cubic-bezier(.33,0,.2,1) backwards}
 @keyframes crt-core{0%{opacity:0;transform:scale(.35)}30%{opacity:.55;transform:scale(.8)}100%{opacity:0;transform:scale(1.6)}}
@@ -251,19 +270,22 @@ html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 [data-framer-name="Main"]{width:var(--crt-w)!important;max-width:var(--crt-w)!important;min-width:0!important;flex:none!important;align-self:flex-start!important;margin:var(--crt-y) 0 calc(100vh - var(--crt-y) - var(--crt-h)) var(--crt-x)!important}
 .crt-sc,.crt-bloom{inset:auto;left:var(--crt-x);top:var(--crt-y);width:var(--crt-w);height:var(--crt-h)}
 .crt-room{display:block}
-.crt-room>.crt-block{background:#6b5846${small ? ` url("${small}") no-repeat fixed var(--crt-ix) var(--crt-iy) / var(--crt-iw) calc(var(--crt-k) * ${IH})` : ""}}
+${p.roomMatch ? `.crt-sc>.crt-match{display:block;-webkit-backdrop-filter:${p.roomMatch};backdrop-filter:${p.roomMatch}}` : ""}
+${p.glassColor ? `.crt-sc>.crt-edge{display:block;inset:calc(var(--crt-w) * .005);border-radius:calc(var(--crt-w) * .04);box-shadow:0 0 0 calc(var(--crt-w) * .12) ${p.glassColor},0 0 calc(var(--crt-w) * .012) calc(var(--crt-w) * .004) ${p.glassColor},inset 0 0 calc(var(--crt-w) * .01) calc(var(--crt-w) * .002) ${p.glassColor}}` : ""}
+${RC > 0 ? `.crt-sc>.crt-recess{display:block;box-shadow:inset 0 0 calc(var(--crt-w) * ${n(0.05 * RC, 3)}) calc(var(--crt-w) * ${n(0.008 * RC, 4)}) rgba(0,0,0,${n(0.42 * RC, 2)}),inset 0 0 calc(var(--crt-w) * ${n(0.012 * RC, 4)}) rgba(0,0,0,${n(0.5 * RC, 2)})}` : ""}
+.crt-room>.crt-block{background:${p.glassColor || "#6b5846"}${small ? ` url("${small}") no-repeat fixed var(--crt-ix) var(--crt-iy) / var(--crt-iw) calc(var(--crt-k) * ${IH})` : ""}}
 .crt-fb{display:none}
 .crt-room img{position:absolute;left:var(--crt-ix);top:var(--crt-iy);width:var(--crt-iw);height:calc(var(--crt-k) * ${IH});max-width:none}
 .crt-room>div,.crt-room>button{position:absolute}
 .crt-room>.crt-spill{inset:0;background:radial-gradient(ellipse calc(var(--crt-w) * .95) calc(var(--crt-h) * .9) at calc(var(--crt-x) + var(--crt-w) / 2) calc(var(--crt-y) + var(--crt-h) / 2),${mix(p.screenColor, n(sg * 3, 1))},transparent 70%)}
 .crt-room>.crt-block{pointer-events:auto!important}
-.crt-room>.crt-pw2{pointer-events:auto!important;left:calc(var(--crt-ix) + var(--crt-k) * ${p.pwrX});top:calc(var(--crt-iy) + var(--crt-k) * ${p.pwrY});width:calc(var(--crt-k) * 76);height:calc(var(--crt-k) * 36);transform:translate(-50%,-50%);border:0;padding:0;border-radius:calc(var(--crt-k) * 6);background:transparent;cursor:pointer;transition:background-color .2s}
+.crt-room>.crt-pw2{pointer-events:auto!important;left:calc(var(--crt-ix) + var(--crt-k) * ${p.pwrX});top:calc(var(--crt-iy) + var(--crt-k) * ${p.pwrY});width:calc(var(--crt-k) * ${PW});height:calc(var(--crt-k) * ${PH});transform:translate(-50%,-50%);border:0;padding:0;border-radius:calc(var(--crt-k) * ${PR});background:transparent;cursor:pointer;transition:background-color .2s}
 .crt-room>.crt-pw2:hover{background-color:rgba(255,255,255,.12)}
 .crt-room>.crt-pw2:focus-visible{outline:2px solid ${p.screenColor};outline-offset:2px}
 .crt-pw{right:auto;bottom:auto;left:calc(var(--crt-x) + var(--crt-w) - 70px);top:min(calc(var(--crt-y) + var(--crt-h) + max(10px,calc(var(--crt-h) * .035))),calc(100vh - 26px));display:flex!important}
-.crt-room>.crt-led2{left:calc(var(--crt-ix) + var(--crt-k) * ${p.pwrX + 68});top:calc(var(--crt-iy) + var(--crt-k) * ${p.pwrY});width:max(4px,calc(var(--crt-k) * 10));height:max(4px,calc(var(--crt-k) * 10));border-radius:50%;transform:translate(-50%,-50%);background:var(--crt-led,${p.ledOn});box-shadow:0 0 6px var(--crt-led,${p.ledOn}),0 0 14px color-mix(in srgb,var(--crt-led,${p.ledOn}) 45%,transparent);transition:background .5s,box-shadow .5s;opacity:0}
+.crt-room>.crt-led2{left:calc(var(--crt-ix) + var(--crt-k) * ${LX});top:calc(var(--crt-iy) + var(--crt-k) * ${LY});width:max(4px,calc(var(--crt-k) * ${LS}));height:max(4px,calc(var(--crt-k) * ${LS}));border-radius:50%;transform:translate(-50%,-50%);background:var(--crt-led,${p.ledOn});box-shadow:0 0 6px var(--crt-led,${p.ledOn}),0 0 14px color-mix(in srgb,var(--crt-led,${p.ledOn}) 45%,transparent);transition:background .5s,box-shadow .5s;opacity:0}
 @supports (width: calc(2px / 1px * 1px)){
-:root{--crt-pv:clamp(0,calc((100vh - var(--crt-iy) - var(--crt-k) * ${p.pwrY + 40}) / 1px),1)}
+:root{--crt-pv:clamp(0,calc((100vh - var(--crt-iy) - var(--crt-k) * ${n(p.pwrY + PH * 0.6, 1)}) / 1px),1)}
 .crt-pw{opacity:calc(1 - var(--crt-pv));translate:calc(var(--crt-pv) * -300vw) 0}
 .crt-room>.crt-led2{opacity:var(--crt-pv)}
 }
@@ -690,10 +712,13 @@ export default function CRTScreen(props: Partial<Props>) {
             {/* the screen: the glass that bends the page and everything that sits on it */}
             <div ref={scRef} className="crt-sc">
                 <div style={{ backdropFilter: glassOn ? `url(#${fid})` : "none", WebkitBackdropFilter: glassOn ? `url(#${fid})` : "none" }} />
+                <div className="crt-match" />
                 {sg > 0 ? <div style={{ clipPath: clip, background: `radial-gradient(ellipse 78% 74% at 50% 46%, color-mix(in srgb, ${lit} ${n(sg * 3.2, 1)}%, transparent), color-mix(in srgb, ${lit} ${n(sg * 1.2, 1)}%, transparent) 62%, color-mix(in srgb, ${lit} ${n(sg * 0.5, 1)}%, transparent) 100%)` }} /> : null}
                 <div style={{ clipPath: clip, background: `repeating-linear-gradient(to bottom, rgba(0,0,0,${n(Math.max(0, p.scanlines) * 0.04)}) 0 1px, transparent 1px 3px)` }} />
                 {grid > 0 ? <div style={{ clipPath: clip, background: `repeating-linear-gradient(90deg, rgba(255,70,70,${n(grid * 0.014)}) 0 1px, rgba(70,255,120,${n(grid * 0.014)}) 1px 2px, rgba(70,120,255,${n(grid * 0.014)}) 2px 3px), repeating-linear-gradient(0deg, rgba(0,0,0,${n(grid * 0.03)}) 0 1px, transparent 1px 3px)` }} /> : null}
                 <div style={{ clipPath: clip, background: `radial-gradient(ellipse 72% 70% at 50% 48%, transparent 55%, rgba(0,0,0,${n(Math.max(0, p.vignette) * 0.1, 2)}) 100%)` }} />
+                <div className="crt-recess" />
+                <div className="crt-edge" />
                 {fl > 0 ? <div className="crt-fl1" style={{ clipPath: clip, background: `rgba(0,0,0,${n(fl * 0.006)})` }} /> : null}
                 {fl > 0 ? <div className="crt-fl2" style={{ clipPath: clip, background: `rgba(0,0,0,${n(fl * 0.01)})` }} /> : null}
                 {r > 0 && size ? (

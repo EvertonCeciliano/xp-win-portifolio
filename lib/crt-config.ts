@@ -1,48 +1,65 @@
-// Configuração do monitor (valores do template Nostalgia Computer, como estavam no Framer).
+// Configuração do monitor.
 //
-// FOTOS: por padrão as fotos do quarto vêm do CDN do Framer (framerusercontent.com).
-// Para hospedar com o próprio site, rode `npm run baixar-fotos` (salva em public/room/)
-// e troque FOTOS_LOCAIS para true.
-export const FOTOS_LOCAIS = false;
+// FOTO DO QUARTO: public/room/quarto.webp (vidro recortado) e quarto-reflexo.webp (só os reflexos
+// do vidro), gerados com
+//   npm run preparar-foto -- "caminho/da/foto.png"
+//
+// Medidas em lib/foto-quarto.json, em pixels da foto de largura `base`:
+//   tela  = retângulo do vidro do monitor (onde o Windows aparece)
+//   botao = centro e tamanho do botão de ligar; led = centro da luz verde
+// `largura` e `altura` são o tamanho real da foto (o script atualiza sozinho). Uma versão ampliada
+// da MESMA foto não precisa de medidas novas; foto diferente, meça de novo.
+import MEDIDAS from "./foto-quarto.json";
 
-const CDN = "https://framerusercontent.com/images/";
-const FOTO_QUARTO = "U3De1zTwfNrJRGsxGyoZmE2ExE0.webp";
-const FOTO_REFLEXO = "xw4hpjguEI0mWyEfmQkBn5truA.webp";
+const LARGURA = MEDIDAS.largura;
+const ALTURA = MEDIDAS.altura;
 
-function imagem(arquivo: string, local: string) {
-  if (FOTOS_LOCAIS) {
-    return {
-      src: `/room/${local}.webp`,
-      srcSet: [1024, 2048, 4096].map((w) => `/room/${local}-${w}.webp ${w}w`).join(", ") + `, /room/${local}.webp 5504w`,
-    };
-  }
-  const base = CDN + arquivo;
+const e = (v: number) => Math.round((v * LARGURA) / MEDIDAS.base);
+
+function imagem(nome: string) {
   return {
-    src: base,
-    srcSet: [512, 1024, 2048, 4096].map((w) => `${base}?scale-down-to=${w} ${w}w`).join(", ") + `, ${base} 5504w`,
+    src: `/room/${nome}.webp`,
+    srcSet:
+      [1024, 2048, 4096]
+        .filter((w) => w < LARGURA)
+        .map((w) => `/room/${nome}-${w}.webp ${w}w`)
+        .join(", ") + `, /room/${nome}.webp ${LARGURA}w`,
   };
 }
 
-export const FOTOS = {
-  quarto: { remoto: CDN + FOTO_QUARTO, local: "room-afternoon" },
-  reflexo: { remoto: CDN + FOTO_REFLEXO, local: "room-afternoon-glass-light" },
-};
+// Cor da luz da tela: o brilho que vaza no vidro e na moldura do monitor, e os botões de zoom.
+// Azul claro, a luz do Windows XP. Outras: âmbar (#FFB648), verde (#7DFFAF), branco (#E8F1F2).
+export const COR_DA_TELA = "#A9C8FF";
 
-// Cor da tela (Brand Color do template). Troque aqui para verde (#7DFFAF), azul (#8FD6FF) ou branco (#E8F1F2).
-export const COR_DA_TELA = "#FFB648";
+// Na vista do quarto, filtro sobre a tela para ela ficar na mesma luz da foto (menos brilho e
+// saturação, um pouco quente). Para a tela "pura", troque por "".
+const LUZ_DO_QUARTO = "brightness(.84) saturate(.8) sepia(.14) contrast(1.06)";
 
 export const CRT_PADRAO = {
   mode: "Room",
-  roomPhoto: imagem(FOTO_QUARTO, FOTOS.quarto.local),
-  roomLight: imagem(FOTO_REFLEXO, FOTOS.reflexo.local),
-  photoW: 5504,
-  photoH: 3072,
-  scrX: 1983,
-  scrY: 812,
-  scrW: 1545,
-  scrH: 1087,
-  pwrX: 3544,
-  pwrY: 2069,
+  roomPhoto: imagem("quarto"),
+  roomLight: imagem("quarto-reflexo"),
+  // versão pequena mostrada enquanto a foto grande carrega
+  roomPreview: LARGURA > 1024 ? "/room/quarto-1024.webp" : "",
+  // vidro escuro em volta da imagem (a margem entre o Windows e a borda do vidro); também arredonda
+  // e esfuma a borda da imagem. Tom do vidro da foto (#323024), mais escuro porque o tubo está ligado
+  glassColor: "#1d1c15",
+  photoW: LARGURA,
+  photoH: ALTURA,
+  scrX: e(MEDIDAS.tela.x),
+  scrY: e(MEDIDAS.tela.y),
+  scrW: e(MEDIDAS.tela.largura),
+  scrH: e(MEDIDAS.tela.altura),
+  pwrX: e(MEDIDAS.botao.x),
+  pwrY: e(MEDIDAS.botao.y),
+  pwrW: e(MEDIDAS.botao.largura),
+  pwrH: e(MEDIDAS.botao.altura),
+  pwrR: e(MEDIDAS.botao.raio),
+  ledX: e(MEDIDAS.led.x),
+  ledY: e(MEDIDAS.led.y),
+  ledSize: e(MEDIDAS.led.tamanho),
+  roomMatch: LUZ_DO_QUARTO,
+  recess: 6, // 0 a 10: o quanto o vidro parece afundado na moldura
   screenSize: 90,
   roomView: 58,
   startView: "Close",
@@ -56,12 +73,12 @@ export const CRT_PADRAO = {
   curve: 3,
   scanlines: 4,
   glow: 6,
-  screenGlow: 1,
+  screenGlow: 2,
   bloom: 0,
-  reflection: 3,
+  reflection: 5,
   pixelGrid: 0,
   flicker: 10,
-  vignette: 6,
+  vignette: 8,
   fringe: false,
   bezel: 30,
   bezelPhone: 12,

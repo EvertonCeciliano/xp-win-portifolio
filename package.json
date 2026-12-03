@@ -8,7 +8,7 @@
     "prebuild": "node scripts/xp-css.mjs",
     "build": "next build",
     "start": "next start",
-    "baixar-fotos": "node scripts/baixar-fotos.mjs"
+    "preparar-foto": "node scripts/preparar-foto.mjs"
   },
   "dependencies": {
     "next": "latest",
