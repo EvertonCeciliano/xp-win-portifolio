@@ -1,0 +1,25 @@
+{
+  "name": "crt-next",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "predev": "node scripts/xp-css.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/xp-css.mjs",
+    "build": "next build",
+    "start": "next start",
+    "baixar-fotos": "node scripts/baixar-fotos.mjs"
+  },
+  "dependencies": {
+    "next": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "xp.css": "^0.2.6"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "typescript": "latest"
+  }
+}

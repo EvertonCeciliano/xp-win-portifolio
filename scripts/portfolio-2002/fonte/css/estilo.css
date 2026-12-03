@@ -1,0 +1,79 @@
+/* =====================================================
+   estilo.css - Folha de estilos do site
+   Homepage do Ceci - Copyright (c) 2002
+   Cores: azul-marinho (#000040 / #1A2A6C) e prata (#C0C0C0)
+   ===================================================== */
+
+body {
+	margin: 0px;
+	scrollbar-face-color: #C0C0C0;
+	scrollbar-highlight-color: #FFFFFF;
+	scrollbar-3dlight-color: #E0E0E0;
+	scrollbar-shadow-color: #808080;
+	scrollbar-darkshadow-color: #404040;
+	scrollbar-arrow-color: #000066;
+	scrollbar-track-color: #D8D8D8;
+}
+
+body, td, th, p, li {
+	font-family: Verdana, Tahoma, Arial, Helvetica, sans-serif;
+	font-size: 11px;
+	color: #000000;
+}
+
+a:link { color: #000080; text-decoration: underline; }
+a:visited { color: #4B2D8C; text-decoration: underline; }
+a:active { color: #FF0000; }
+a:hover { color: #CC0000; text-decoration: underline; }
+
+/* Topo */
+.saudacao { font-size: 10px; color: #FFFFFF; }
+.saudacao a:link, .saudacao a:visited { color: #FFCC00; font-weight: bold; }
+.saudacao a:hover { color: #FFFFFF; }
+
+/* Menu horizontal */
+.menutopo { font-size: 10px; font-weight: bold; color: #000040; }
+.menutopo a:link, .menutopo a:visited { color: #000040; text-decoration: none; }
+.menutopo a:hover { color: #CC0000; text-decoration: underline; }
+
+/* Menu lateral */
+.lateral { font-size: 10px; color: #000040; }
+.lateral a:link, .lateral a:visited { color: #000080; }
+
+/* Conteudo */
+.titulo { font-size: 13px; font-weight: bold; color: #000066; }
+.subtitulo { font-size: 11px; font-weight: bold; color: #FFFFFF; background-color: #1A2A6C; }
+.pequeno { font-size: 10px; }
+.cinza { color: #666666; }
+.destaque { color: #CC0000; font-weight: bold; }
+.caixa { border: 1px solid #808080; background-color: #F2F2F2; }
+.caixabranca { border: 1px solid #808080; background-color: #FFFFFF; }
+.barra { border: 1px solid #000040; }
+
+/* Rodape */
+.rodape { font-size: 10px; color: #000040; }
+.rodape a:link, .rodape a:visited { color: #000080; }
+
+/* Formularios */
+input, textarea, select {
+	font-family: Verdana, Tahoma, Arial, sans-serif;
+	font-size: 11px;
+	color: #000040;
+	background-color: #FFFFFF;
+	border: 1px solid #7F7F9F;
+}
+.botao {
+	font-family: Verdana, Tahoma, Arial, sans-serif;
+	font-size: 11px;
+	font-weight: bold;
+	color: #000040;
+	background-color: #C0C0C0;
+	border: 2px outset #E0E0E0;
+}
+.semborda { border: 0px; background-color: transparent; }
+
+/* Versao para impressao (IE 5 ou superior) */
+@media print {
+	.naoimprimir { display: none; }
+	body { background-color: #FFFFFF; background-image: none; }
+}

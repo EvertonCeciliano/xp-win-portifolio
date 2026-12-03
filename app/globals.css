@@ -1,0 +1,51 @@
+/* Base da página. Os efeitos do monitor (vidro, curva, varredura, brilho) ficam no CRTScreen. */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: #000;
+  color: #ffb648;
+  font-family: "Chivo Mono", "Courier New", ui-monospace, monospace;
+}
+
+/* Camada do monitor: fixa na janela, por cima da página, sem capturar cliques */
+.crt-camada {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* O que fica atrás do vidro */
+.tela {
+  display: block;
+  background: #06080b;
+  position: relative;
+  z-index: 1;
+}
+.tela-secao {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+.tela-preencher { width: 1px; height: 1px; }
+
+/* O XP.css (importado pela área de trabalho) estiliza body e todo <button> da página.
+   Aqui o body volta ao estilo da página e os botões do monitor voltam ao estilo do CRTScreen. */
+html body {
+  background: #000;
+  color: #ffb648;
+  font-family: "Chivo Mono", "Courier New", ui-monospace, monospace;
+  font-size: 16px;
+}
+.crt-camada button { min-width: 0; min-height: 0; }
+.crt-camada button:focus:not(:focus-visible) { outline: none; }
+.crt-camada .crt-zoom button:is(:hover, :focus, :active) { box-shadow: none; background-image: none; }
+.crt-camada .crt-zoom button:active { background-color: transparent; }
+.crt-camada .crt-room > .crt-pw2:is(:hover, :focus, :active) { box-shadow: none; background-image: none; }
+.crt-camada .crt-pw button:is(:hover, :focus, :active) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 -1px 2px rgba(0, 0, 0, .6), 0 1px 1px rgba(0, 0, 0, .5);
+  background: radial-gradient(circle at 40% 35%, #3a3b40, #121216 70%);
+}
