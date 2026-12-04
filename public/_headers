@@ -1,0 +1,12 @@
+# Cabeçalhos da Cloudflare para os arquivos estáticos (vai para out/_headers no build).
+# O portfólio de /portfolio-2002/ é escrito em ISO-8859-1, como em 2002: sem isto o servidor
+# manda "charset=utf-8" e os acentos quebram. (No next dev quem faz isso é o next.config.mjs.)
+
+/portfolio-2002/*.htm
+  Content-Type: text/html; charset=iso-8859-1
+
+/portfolio-2002/js/*
+  Content-Type: application/javascript; charset=iso-8859-1
+
+/portfolio-2002/css/*
+  Content-Type: text/css; charset=iso-8859-1
