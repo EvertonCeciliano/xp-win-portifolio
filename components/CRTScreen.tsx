@@ -258,7 +258,11 @@ html.crt-anim{transition:--crt-f var(--crt-dur,.95s) cubic-bezier(.65,0,.35,1),-
 html.crt-intro .crt-room{transform-origin:0 0;transform:translate(var(--crt-ibx,0px),var(--crt-iby,0px)) scale(var(--crt-ia,1))}
 html.crt-intro :is(.crt-sc,.crt-bloom,[data-framer-name="Main"]){transform-origin:calc(-1 * var(--crt-x)) calc(-1 * var(--crt-y))!important;transform:translate(var(--crt-ibx,0px),var(--crt-iby,0px)) scale(var(--crt-ia,1))!important}
 html.crt-intro.crt-intro-go :is(.crt-room,.crt-sc,.crt-bloom,[data-framer-name="Main"]){transform:translate(0px,0px) scale(1)!important;transition:transform var(--crt-dur,2.4s) cubic-bezier(.65,0,.35,1)!important}
-html.crt-intro .crt-pw{visibility:hidden}
+html.crt-cam .crt-room{transform-origin:0 0;transform:translate(var(--crt-ibx,0px),var(--crt-iby,0px)) scale(var(--crt-ia,1));will-change:transform}
+html.crt-cam :is(.crt-sc,.crt-bloom){transform-origin:calc(-1 * var(--crt-x)) calc(-1 * var(--crt-y))!important;transform:translate(var(--crt-ibx,0px),var(--crt-iby,0px)) scale(var(--crt-ia,1))!important;will-change:transform}
+html.crt-cam [data-framer-name="Main"]{transform-origin:calc(-1 * var(--crt-x)) calc(var(--crt-is,0px) - var(--crt-y))!important;transform:translate(var(--crt-ibx,0px),var(--crt-iby,0px)) scale(var(--crt-ia,1))!important;will-change:transform}
+html.crt-cam.crt-cam-go :is(.crt-room,.crt-sc,.crt-bloom,[data-framer-name="Main"]){transition:transform var(--crt-dur,.95s) cubic-bezier(.65,0,.35,1)!important}
+html:is(.crt-intro,.crt-cam) .crt-pw{visibility:hidden}
 .crt-root>.crt-zoom{display:flex;inset:auto;left:24px;bottom:24px;flex-direction:column;gap:2px;padding:4px;border-radius:12px;background:${p.zoomFill || "rgba(2, 11, 20, 0.72)"};box-shadow:0 8px 28px rgba(0,0,0,.35)}
 .crt-zoom button{pointer-events:auto;display:grid;place-items:center;width:36px;height:36px;border:0;padding:0;border-radius:8px;background:transparent;color:${p.screenColor};cursor:pointer;transition:background-color .2s,opacity .2s}
 .crt-zoom button:hover{background-color:${mix(p.screenColor, 16)}}
@@ -297,6 +301,7 @@ ${p.layoutWidth > 0 ? `@supports (zoom: calc(2px / 1px)){
 [data-framer-name]:has(> [data-framer-name="${FILL_LAYER}"]){min-height:calc(var(--crt-h) / var(--crt-z))!important}
 html.crt-intro [data-framer-name="Main"]{transform-origin:calc(-1 * var(--crt-x) / var(--crt-z)) calc(-1 * var(--crt-y) / var(--crt-z))!important;transform:translate(calc(var(--crt-ibx,0px) / var(--crt-z)),calc(var(--crt-iby,0px) / var(--crt-z))) scale(var(--crt-ia,1))!important}
 html.crt-intro.crt-intro-go [data-framer-name="Main"]{transform:translate(0px,0px) scale(1)!important}
+html.crt-cam [data-framer-name="Main"]{transform-origin:calc(-1 * var(--crt-x) / var(--crt-z)) calc((var(--crt-is,0px) - var(--crt-y)) / var(--crt-z))!important;transform:translate(calc(var(--crt-ibx,0px) / var(--crt-z)),calc(var(--crt-iby,0px) / var(--crt-z))) scale(var(--crt-ia,1))!important}
 }` : ""}
 }` : ""}
 @media (prefers-reduced-motion: reduce){.crt-tube.warm,.crt-core.warm,.crt-fl1,.crt-fl2{animation:none!important}.crt-fl1,.crt-fl2{opacity:0}html.crt-anim{transition:none!important}}
@@ -524,12 +529,84 @@ export default function CRTScreen(props: Partial<Props>) {
         }
         sync()
         let raf = 0
+        // a câmera anda por transform (como o Intro Zoom): o layout troca de uma vez só, no começo ou no fim,
+        // e no meio só a GPU trabalha — nada de recalcular a página a cada quadro
+        const F = Math.max(30, Math.min(98, p.screenSize)), RV = Math.max(25, Math.min(F, p.roomView || 58))
+        const cam = (f: number, fw: number) => {
+            const vw = window.innerWidth, vh = window.innerHeight
+            const iw = Math.max(vw, (vh * p.photoW) / p.photoH, Math.min(((f * vh) / 100) * (p.photoW / p.scrH), ((fw * vw) / 100) * (p.photoW / p.scrW)))
+            const k = iw / p.photoW
+            return [k, Math.min(0, Math.max(vw - iw, vw / 2 - k * (p.scrX + p.scrW / 2))), Math.min(0, Math.max(vh - k * p.photoH, vh / 2 - k * (p.scrY + p.scrH / 2)))]
+        }
+        const setCam = (a: number, bx: number, by: number) => {
+            html.style.setProperty("--crt-ia", String(a))
+            html.style.setProperty("--crt-ibx", bx + "px")
+            html.style.setProperty("--crt-iby", by + "px")
+        }
+        const clearCam = () => {
+            html.classList.remove("crt-cam", "crt-cam-go")
+            for (const k of ["--crt-ia", "--crt-ibx", "--crt-iby", "--crt-is", "--crt-dur"]) html.style.removeProperty(k)
+        }
+        let camEnd = 0
+        let camFinish: (() => void) | null = null
+        const finishCam = () => {
+            window.clearTimeout(camEnd)
+            const f = camFinish
+            camFinish = null
+            if (f) f()
+        }
+        const glide = (v: string, dur: number) => {
+            const r = cam(RV, 50), z = cam(F, 78), a = r[0] / z[0], bx = r[1] - a * z[1], by = r[2] - a * z[2]
+            const s = window.scrollY
+            html.style.setProperty("--crt-dur", dur + "ms")
+            if (v === "Room") {
+                // sai do perto: anima o transform até parecer o quarto e só no fim troca o layout
+                html.style.setProperty("--crt-is", s + "px")
+                setCam(1, 0, 0)
+                html.classList.add("crt-cam", "crt-cam-go")
+                void html.offsetWidth
+                setCam(a, bx, by)
+                camFinish = () => {
+                    clearCam()
+                    html.classList.add("crt-view-room")
+                    html.classList.remove("crt-view-close")
+                    window.scrollTo(0, s * a)
+                    if (measureRef.current) measureRef.current()
+                    sync()
+                }
+            } else {
+                // entra no perto: troca o layout já, desenha como o quarto por transform e deixa o transform sumir
+                const sc = s / a
+                setCam(a, bx, by)
+                html.classList.add("crt-cam")
+                html.classList.add("crt-view-close")
+                html.classList.remove("crt-view-room")
+                html.style.setProperty("--crt-is", sc + "px")
+                window.scrollTo(0, sc)
+                void html.offsetWidth
+                html.classList.add("crt-cam-go")
+                setCam(1, 0, 0)
+                camFinish = () => {
+                    clearCam()
+                    if (measureRef.current) measureRef.current()
+                    sync()
+                }
+            }
+            if (zinRef.current) zinRef.current.setAttribute("aria-disabled", String(v === "Close"))
+            if (zoutRef.current) zoutRef.current.setAttribute("aria-disabled", String(v === "Room"))
+            camEnd = window.setTimeout(finishCam, dur + 60)
+        }
         const go = (v: string, dur = 950) => {
             if (html.classList.contains("crt-intro")) {
                 endIntro()
                 sync()
             }
+            finishCam()
             if (!mq.matches || current() === v) return
+            if (zoomed && !reduced) {
+                glide(v, dur)
+                return
+            }
             html.style.setProperty("--crt-dur", dur + "ms")
             const main = document.querySelector('[data-framer-name="Main"]') as HTMLElement | null
             const zoomOf = () => (main ? parseFloat(getComputedStyle(main).zoom) || 1 : 1)
@@ -607,6 +684,7 @@ export default function CRTScreen(props: Partial<Props>) {
             window.clearTimeout(introTimer)
             window.clearTimeout(introEnd)
             window.cancelAnimationFrame(raf)
+            finishCam()
             if (zin) zin.removeEventListener("click", onIn)
             if (zout) zout.removeEventListener("click", onOut)
             window.removeEventListener("keydown", onKey)

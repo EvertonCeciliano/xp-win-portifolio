@@ -122,14 +122,11 @@ function PaginaNaoEncontrada() {
   );
 }
 
-/**
- * Jogo num iframe (só para teste local). O endereço vem de NEXT_PUBLIC_GAME_URL, lido em XPDesktop;
- * sem a variável, o ícone nem aparece.
- */
+/** Jogo num iframe (3D Pinball Space Cadet). O endereço vem de XPDesktop. */
 export function Jogo({ url }: { url: string }) {
   return (
     <div className="xp-jogo">
-      <iframe src={url} title="Vice City" allow="fullscreen; gamepad; autoplay" allowFullScreen />
+      <iframe src={url} title="3D Pinball Space Cadet" allow="fullscreen; gamepad; autoplay" allowFullScreen />
     </div>
   );
 }

@@ -75,7 +75,7 @@ export const CRT_PADRAO = {
   glow: 6,
   screenGlow: 2,
   bloom: 0,
-  reflection: 5,
+  reflection: 3.5,
   pixelGrid: 0,
   flicker: 10,
   vignette: 8,

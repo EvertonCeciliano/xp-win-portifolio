@@ -18,16 +18,16 @@ import { corrigirCliques } from "./xp/vidro";
 
 const PAPEL_DE_PAREDE = "/xp/bliss.jpg";
 
-// Jogo (só teste local): o endereço vem SOMENTE de NEXT_PUBLIC_GAME_URL (.env.local).
-// Sem a variável, ou com ela vazia, o ícone não aparece.
-const URL_JOGO = (process.env.NEXT_PUBLIC_GAME_URL ?? "").trim();
+// Jogo: 3D Pinball Space Cadet (port web de lrusso, hospedado no GitHub Pages dele), num iframe.
+// NEXT_PUBLIC_GAME_URL (.env.local) troca o endereço, se quiser.
+const URL_JOGO = (process.env.NEXT_PUBLIC_GAME_URL ?? "").trim() || "https://lrusso.github.io/3DPinballSpaceCadet/3DPinballSpaceCadet.htm";
 
 const ICONES: { id: JanelaId; rotulo: string }[] = [
   { id: "computador", rotulo: "Meu Computador" },
   { id: "documentos", rotulo: "Meus Documentos" },
   { id: "ie", rotulo: "Internet Explorer" },
   { id: "wmp", rotulo: "Windows Media Player" },
-  ...(URL_JOGO ? [{ id: "jogo" as const, rotulo: "Vice City" }] : []),
+  ...(URL_JOGO ? [{ id: "jogo" as const, rotulo: "3D Pinball" }] : []),
   { id: "lixeira", rotulo: "Lixeira" },
 ];
 

@@ -11,10 +11,10 @@ export const ALTURA_BARRA_TAREFAS = 30;
 export interface ControlesJanela {
   /** Espalhe em cada área que arrasta a janela (as barras da moldura). */
   arrastar: {
-    onPointerDown: (e: ReactPointerEvent<HTMLElement>) => void;
-    onPointerMove: (e: ReactPointerEvent<HTMLElement>) => void;
-    onPointerUp: (e: ReactPointerEvent<HTMLElement>) => void;
-    onPointerCancel: (e: ReactPointerEvent<HTMLElement>) => void;
+    onPointerDown: (e: ReactPointerEvent<Element>) => void;
+    onPointerMove: (e: ReactPointerEvent<Element>) => void;
+    onPointerUp: (e: ReactPointerEvent<Element>) => void;
+    onPointerCancel: (e: ReactPointerEvent<Element>) => void;
   };
   minimizar: () => void;
   fechar: () => void;
@@ -49,7 +49,7 @@ export default function Janela({ janela, ativa, dispatch, area, skin, children }
   const arrasto = useRef<{ px: number; py: number; x: number; y: number; escala: number; maxX: number; maxY: number } | null>(null);
   const { id, titulo, maximizada } = janela;
 
-  function iniciarArrasto(e: ReactPointerEvent<HTMLElement>) {
+  function iniciarArrasto(e: ReactPointerEvent<Element>) {
     if (e.button !== 0 || maximizada) return;
     if ((e.target as HTMLElement).closest(".title-bar-controls, button, input, select, [role=slider]")) return;
     const el = area.current;
@@ -69,7 +69,7 @@ export default function Janela({ janela, ativa, dispatch, area, skin, children }
     e.preventDefault();
   }
 
-  function arrastar(e: ReactPointerEvent<HTMLElement>) {
+  function arrastar(e: ReactPointerEvent<Element>) {
     const a = arrasto.current;
     if (!a) return;
     const p = posicaoReal(e.nativeEvent);
@@ -78,7 +78,7 @@ export default function Janela({ janela, ativa, dispatch, area, skin, children }
     dispatch({ tipo: "mover", id, x, y });
   }
 
-  function soltar(e: ReactPointerEvent<HTMLElement>) {
+  function soltar(e: ReactPointerEvent<Element>) {
     if (!arrasto.current) return;
     arrasto.current = null;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);

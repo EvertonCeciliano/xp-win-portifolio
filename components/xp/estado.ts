@@ -42,8 +42,9 @@ export const estadoInicial: Estado = {
     documentos: janela("documentos", "Meus Documentos", 190, 80, 520, 380),
     ie: janela("ie", "Internet Explorer", 150, 20, 800, 600),
     lixeira: janela("lixeira", "Lixeira", 240, 120, 460, 320),
-    wmp: janela("wmp", "Windows Media Player", 170, 70, 760, 410),
-    jogo: janela("jogo", "Vice City", 230, 90, 660, 440),
+    // skin de 534 × 331 ampliado 1,6× (zoom em .wmp, xp-desktop.css)
+    wmp: janela("wmp", "Windows Media Player", 132, 56, 855, 530),
+    jogo: janela("jogo", "3D Pinball - Space Cadet", 230, 60, 640, 500),
   },
   ordem: [],
   proximoZ: 1,
