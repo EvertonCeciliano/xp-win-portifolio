@@ -1,6 +1,6 @@
 // Estado das janelas da área de trabalho (useReducer em XPDesktop).
 
-export type JanelaId = "computador" | "documentos" | "ie" | "lixeira";
+export type JanelaId = "computador" | "documentos" | "ie" | "lixeira" | "wmp" | "jogo";
 
 export interface Janela {
   id: JanelaId;
@@ -42,6 +42,8 @@ export const estadoInicial: Estado = {
     documentos: janela("documentos", "Meus Documentos", 190, 80, 520, 380),
     ie: janela("ie", "Internet Explorer", 150, 20, 800, 600),
     lixeira: janela("lixeira", "Lixeira", 240, 120, 460, 320),
+    wmp: janela("wmp", "Windows Media Player", 170, 70, 760, 410),
+    jogo: janela("jogo", "Vice City", 230, 90, 660, 440),
   },
   ordem: [],
   proximoZ: 1,
@@ -80,6 +82,7 @@ export function reducer(estado: Estado, acao: Acao): Estado {
     case "minimizar":
       return alterar(estado, acao.id, { minimizada: true });
     case "alternarMaximizar":
+      if (acao.id === "wmp") return estado; // o skin do Media Player tem tamanho fixo
       return trazerParaFrente(estado, acao.id, { maximizada: !estado.janelas[acao.id].maximizada });
     case "focar":
       if (janelaAtiva(estado) === acao.id) return estado;

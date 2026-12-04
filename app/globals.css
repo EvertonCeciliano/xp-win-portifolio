@@ -1,6 +1,9 @@
 /* Base da página. Os efeitos do monitor (vidro, curva, varredura, brilho) ficam no CRTScreen. */
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
+/* A página é uma tela só: a roda do mouse e o "efeito elástico" do Mac não podem mover o conteúdo
+   da tela por baixo do vidro (que é fixo). Janelas e o site do IE rolam por dentro. */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body {
   background: #000;
   color: #ffb648;
@@ -46,6 +49,6 @@ html body {
 .crt-camada .crt-zoom button:active { background-color: transparent; }
 .crt-camada .crt-room > .crt-pw2:is(:hover, :focus, :active) { box-shadow: none; background-image: none; }
 .crt-camada .crt-pw button:is(:hover, :focus, :active) {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 -1px 2px rgba(0, 0, 0, .6), 0 1px 1px rgba(0, 0, 0, .5);
-  background: radial-gradient(circle at 40% 35%, #3a3b40, #121216 70%);
+  box-shadow: var(--crt-pw-sombra);
+  background: var(--crt-pw-fundo);
 }

@@ -92,6 +92,6 @@ export const CRT_PADRAO = {
   powerButton: true,
   ledOn: "#5DFF9B",
   ledStandby: "#FFAB3D",
-  wakeText: "Aperte qualquer tecla ou o botão de ligar",
+  wakeText: "Aperte o botão de ligar",
   showInEditor: false,
 };

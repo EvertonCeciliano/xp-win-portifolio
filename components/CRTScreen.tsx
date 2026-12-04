@@ -244,8 +244,8 @@ ${room ? `@media not all and ${roomQuery(p.roomFrom)}` : "@media all"}{
 .crt-cover.off{opacity:1}
 .crt-sc>.crt-wake{display:grid;place-items:center;text-align:center;font:500 14px/1.4 system-ui,-apple-system,sans-serif;color:rgba(255,255,255,.32);opacity:0;transition:opacity .6s}
 .crt-wake.off{opacity:1;transition-delay:1s}
-.crt-pw{position:absolute;inset:auto;right:64px;bottom:max(2px,calc((var(--crt-bz) - 18px) / 2));display:flex;align-items:center;gap:10px}
-.crt-pw button{pointer-events:auto;width:18px;height:18px;border-radius:50%;border:0;padding:0;cursor:pointer;background:radial-gradient(circle at 40% 35%,#3a3b40,#121216 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 2px rgba(0,0,0,.6),0 1px 1px rgba(0,0,0,.5);transition:transform .12s,background-color .2s}
+.crt-pw{position:absolute;inset:auto;right:64px;bottom:max(2px,calc((var(--crt-bz) - 18px) / 2));display:flex;align-items:center;gap:10px;--crt-pw-fundo:radial-gradient(circle at 40% 35%,#3a3b40,#121216 70%);--crt-pw-sombra:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 2px rgba(0,0,0,.6),0 1px 1px rgba(0,0,0,.5)}
+.crt-pw button{pointer-events:auto;width:18px;height:18px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--crt-pw-fundo);box-shadow:var(--crt-pw-sombra);transition:transform .12s,background-color .2s}
 .crt-pw button:active{transform:translateY(1px) scale(.96)}
 .crt-pw button:focus-visible{outline:2px solid ${p.screenColor};outline-offset:3px}
 .crt-pw i{width:5px;height:5px;border-radius:50%;transition:background .5s,box-shadow .5s}
@@ -283,6 +283,8 @@ ${RC > 0 ? `.crt-sc>.crt-recess{display:block;box-shadow:inset 0 0 calc(var(--cr
 .crt-room>.crt-pw2:hover{background-color:rgba(255,255,255,.12)}
 .crt-room>.crt-pw2:focus-visible{outline:2px solid ${p.screenColor};outline-offset:2px}
 .crt-pw{right:auto;bottom:auto;left:calc(var(--crt-x) + var(--crt-w) - 70px);top:min(calc(var(--crt-y) + var(--crt-h) + max(10px,calc(var(--crt-h) * .035))),calc(100vh - 26px));display:flex!important}
+.crt-pw{left:calc(var(--crt-x) + var(--crt-w) / 2 - 10px);flex-direction:row-reverse;gap:24px;--crt-pw-fundo:radial-gradient(circle at 42% 34%,#ecd6b8,#c9a57f 58%,#a8825a);--crt-pw-sombra:0 0 0 2px #2b2219,0 0 0 3px rgba(255,236,210,.4),inset 0 1px 1px rgba(255,255,255,.55),inset 0 -2px 3px rgba(90,55,20,.35),0 2px 3px rgba(0,0,0,.35)}
+.crt-pw button{width:20px;height:20px}
 .crt-room>.crt-led2{left:calc(var(--crt-ix) + var(--crt-k) * ${LX});top:calc(var(--crt-iy) + var(--crt-k) * ${LY});width:max(4px,calc(var(--crt-k) * ${LS}));height:max(4px,calc(var(--crt-k) * ${LS}));border-radius:50%;transform:translate(-50%,-50%);background:var(--crt-led,${p.ledOn});box-shadow:0 0 6px var(--crt-led,${p.ledOn}),0 0 14px color-mix(in srgb,var(--crt-led,${p.ledOn}) 45%,transparent);transition:background .5s,box-shadow .5s;opacity:0}
 @supports (width: calc(2px / 1px * 1px)){
 :root{--crt-pv:clamp(0,calc((100vh - var(--crt-iy) - var(--crt-k) * ${n(p.pwrY + PH * 0.6, 1)}) / 1px),1)}
@@ -441,8 +443,12 @@ export default function CRTScreen(props: Partial<Props>) {
         }
         const onClick = (e: MouseEvent) => {
             const t = e.target as Element | null
+            // desligada, só o botão de ligar religa: o resto do clique na tela apagada é ignorado
             if (off) {
-                if (!(t && t.closest && t.closest(".crt-pwr"))) powerOn()
+                if (!(t && t.closest && t.closest(".crt-pwr")) && t && t.closest && t.closest('[data-framer-name="Main"]')) {
+                    e.preventDefault()
+                    e.stopImmediatePropagation()
+                }
                 return
             }
             if (t && t.closest && t.closest(`[data-framer-name="${POWER_LAYER}"]`)) {
@@ -463,17 +469,22 @@ export default function CRTScreen(props: Partial<Props>) {
             }
         }, 30)
         const onPop = () => preDim()
-        const onKey = (e: KeyboardEvent) => {
+        // tecla não religa a tela: só o botão de ligar
+        // com a tela apagada, nada dentro dela responde (arrastar, selecionar, duplo clique)
+        const onDown = (e: Event) => {
             if (!off) return
-            e.preventDefault()
-            powerOn()
+            const t = e.target as Element | null
+            if (t && t.closest && t.closest('[data-framer-name="Main"]')) {
+                e.preventDefault()
+                e.stopImmediatePropagation()
+            }
         }
         const onBtn = (e: MouseEvent) => {
             e.stopPropagation()
             off ? powerOn() : powerOff()
         }
         window.addEventListener("click", onClick, true)
-        window.addEventListener("keydown", onKey, true)
+        for (const tipo of ["pointerdown", "mousedown", "dblclick", "contextmenu"]) window.addEventListener(tipo, onDown, true)
         window.addEventListener("popstate", onPop)
         if (btn) btn.addEventListener("click", onBtn)
         if (btn2) btn2.addEventListener("click", onBtn)
@@ -481,7 +492,7 @@ export default function CRTScreen(props: Partial<Props>) {
             window.clearInterval(timer)
             window.clearTimeout(dimTimer)
             window.removeEventListener("click", onClick, true)
-            window.removeEventListener("keydown", onKey, true)
+            for (const tipo of ["pointerdown", "mousedown", "dblclick", "contextmenu"]) window.removeEventListener(tipo, onDown, true)
             window.removeEventListener("popstate", onPop)
             if (btn) btn.removeEventListener("click", onBtn)
             if (btn2) btn2.removeEventListener("click", onBtn)

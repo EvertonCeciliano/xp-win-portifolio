@@ -122,6 +122,18 @@ function PaginaNaoEncontrada() {
   );
 }
 
+/**
+ * Jogo num iframe (só para teste local). O endereço vem de NEXT_PUBLIC_GAME_URL, lido em XPDesktop;
+ * sem a variável, o ícone nem aparece.
+ */
+export function Jogo({ url }: { url: string }) {
+  return (
+    <div className="xp-jogo">
+      <iframe src={url} title="Vice City" allow="fullscreen; gamepad; autoplay" allowFullScreen />
+    </div>
+  );
+}
+
 export function InternetExplorer() {
   const [endereco, setEndereco] = useState(SITE);
   /** Caminho carregado no iframe; null mostra a página de erro do IE. */

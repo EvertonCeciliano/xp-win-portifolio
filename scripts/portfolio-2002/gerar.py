@@ -18,7 +18,41 @@ RAIZ = AQUI.parent.parent
 DESTINO = RAIZ / "public" / "portfolio-2002"
 FONTE = AQUI / "fonte"
 
-NOMES_PROJETOS = ["A Plus Epoxy", "Boston Epoxy", "Universal Roofing Solutions"]
+# Projetos (nome, endereço): os mesmos de fonte/js/data.js, na mesma ordem (proj0, proj1...).
+# Dados tirados de https://ceci-alpha.vercel.app/
+PROJETOS = [
+    ("Natura Brasil", "https://natura.com.br"),
+    ("RXMAQ", "https://rxmaq.com/"),
+    ("TudoPraCondo", "https://tudopracondo.com/"),
+    ("ceci. Techwear", "https://ceci-tech.vercel.app/"),
+    ("Ana Julia Studio", "https://anajuliastudio.vercel.app"),
+    ("Universal Roofing", "https://www.universalroofingsolutions.com/"),
+    ("Boston Epoxy", "https://bostonepoxyinc.com/"),
+    ("A+ Epoxy Floors", "https://www.aplusepoxy.com/"),
+    ("ALUX", "https://aluxagencia.com/"),
+    ("Medicync", "https://www.medicync.com/"),
+    ("KAI Marketing", "https://kaimktgroup.com/"),
+]
+NOMES_PROJETOS = [n for n, _ in PROJETOS]
+
+RESUMO = ("Desenvolvedor full stack apaixonado por interfaces, construo websites de alta performance "
+          "e produtos digitais para clientes no Brasil, nos EUA e no mundo - unindo React, Next.js e "
+          "TypeScript a um design com intenção.")
+FRASE = "Como desenvolvedor criativo, construo experiências web sob medida, unindo precisão técnica e emoção."
+
+EMAIL = "evertoncecilianosouza@gmail.com"
+LINKEDIN = "https://www.linkedin.com/in/evertonceciliano"
+GITHUB = "https://github.com/EvertonCeciliano"
+INSTAGRAM = "https://www.instagram.com/everton.ceciliano"
+
+
+def links_contato(sep: str) -> str:
+    return sep.join([
+        f'<b>E-mail:</b> <a href="mailto:{EMAIL}">{EMAIL}</a>',
+        f'<b>LinkedIn:</b> <a href="{LINKEDIN}" target="_blank">linkedin.com/in/evertonceciliano</a>',
+        f'<b>GitHub:</b> <a href="{GITHUB}" target="_blank">github.com/EvertonCeciliano</a>',
+        f'<b>Instagram:</b> <a href="{INSTAGRAM}" target="_blank">@everton.ceciliano</a>',
+    ])
 
 
 def gravar(caminho: Path, texto: str):
@@ -248,17 +282,18 @@ def pagina_mascara() -> str:
 
 
 def pagina_index() -> str:
-    destaque = caixa_titulo('Projeto em destaque (<span id="destaqueNumero">1 de 3</span>)', f"""<table width="100%" border="0" cellspacing="0" cellpadding="6">
+    destaque = caixa_titulo('Projeto em destaque (<span id="destaqueNumero">1 de 11</span>)', f"""<table width="100%" border="0" cellspacing="0" cellpadding="6">
 <tr valign="top">
-<td width="124"><a href="javascript:verDestaque()" onmouseover="return mostrarStatus('Ver detalhes do projeto')" onmouseout="return liberarStatus()"><img name="destaque" src="imagens/proj0.jpg" width="120" height="90" border="1" alt="A Plus Epoxy"></a></td>
-<td><span class="titulo" id="destaqueNome">A Plus Epoxy</span><br><br>
-<span id="destaqueTexto"><b>Categoria:</b> Sites Institucionais<br><b>Tecnologias:</b> [preencher]</span><br><br>
+<td width="124"><a href="javascript:verDestaque()" onmouseover="return mostrarStatus('Ver detalhes do projeto')" onmouseout="return liberarStatus()"><img name="destaque" src="imagens/proj0.jpg" width="120" height="90" border="1" alt="Natura Brasil"></a></td>
+<td><span class="titulo" id="destaqueNome">Natura Brasil</span><br><br>
+<span id="destaqueTexto"><b>Categoria:</b> E-commerce<br><b>Tecnologias:</b> [preencher]</span><br><br>
 {SETA} <a href="javascript:verDestaque()">Ver detalhes</a></td>
 </tr>
 <tr><td colspan="2" align="right" class="pequeno"><font color="#666666">Os destaques trocam sozinhos a cada 5 segundos.</font></td></tr>
 </table>""")
     novidades = caixa_titulo("Novidades", f"""<table width="100%" border="0" cellspacing="0" cellpadding="6"><tr><td>
 <img src="imagens/novo.gif" width="34" height="13" border="0" alt="Novo!"> Homepage no ar!<br><br>
+<img src="imagens/novo.gif" width="34" height="13" border="0" alt="Novo!"> 11 projetos no ar!<br><br>
 {SETA} Assine o <a href="livro.htm">Livro de Visitas</a><br><br>
 {SETA} Veja todos os <a href="projetos.htm">projetos</a><br><br>
 {SETA} Confira as <a href="habilidades.htm">habilidades</a><br><br>
@@ -267,7 +302,7 @@ def pagina_index() -> str:
     return montar("inicio", "Página Inicial", "inicio", f"""
 <p>Olá! Seja bem-vindo(a) à minha homepage pessoal. Eu sou o <b>Everton Ceciliano</b>,
 mais conhecido como <b>Ceci</b>, <b>Desenvolvedor Full-Stack</b> em Botucatu - SP.</p>
-<p>[preencher: resumo em 2 ou 3 frases]</p>
+<p><i>Basicamente, eu crio sites.</i> {RESUMO}</p>
 <p>Aqui você encontra os meus <a href="projetos.htm">projetos</a>, as minhas
 <a href="habilidades.htm">habilidades</a> e o meu <a href="curriculo.htm">currículo</a>.
 Fique à vontade e não deixe de assinar o <a href="livro.htm">Livro de Visitas</a>!</p>
@@ -295,7 +330,7 @@ Gostou? <a href="javascript:adicionarFavoritos()">Adicione aos Favoritos</a> e v
 
 
 def pagina_sobre() -> str:
-    return montar("sobre", "Sobre Mim", "sobre", """
+    return montar("sobre", "Sobre Mim", "sobre", f"""
 <table width="100%" border="0" cellspacing="0" cellpadding="0">
 <tr valign="top">
 <td width="114"><img src="imagens/foto.jpg" width="100" height="130" border="1" alt="Foto [preencher]"></td>
@@ -313,14 +348,16 @@ def pagina_sobre() -> str:
 </table>
 <br>
 <span class="titulo">Quem sou</span>
-<p>[preencher: resumo em 2 ou 3 frases]</p>
+<p>{FRASE}</p>
+<p>Meu nome é Everton. {RESUMO}</p>
+<p>Disponível para novos projetos: <i>seu próximo site começa com um oi.</i></p>
 
 <span class="titulo">Linha do tempo</span><br><br>
 <table width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#808080">
 <tr><td width="100" class="subtitulo">Quando</td><td class="subtitulo">O quê</td></tr>
 <tr bgcolor="#FFFFFF"><td>[preencher]</td><td>Análise e Desenvolvimento de Sistemas - FATEC Botucatu</td></tr>
 <tr bgcolor="#F2F2F2"><td>[preencher]</td><td>Certificação AWS Cloud Practitioner</td></tr>
-<tr bgcolor="#FFFFFF"><td><b>Hoje</b></td><td>Desenvolvedor Full-Stack em Botucatu - SP</td></tr>
+<tr bgcolor="#FFFFFF"><td><b>Hoje</b></td><td>Desenvolvedor Full-Stack, com 11 projetos no ar para clientes no Brasil e nos EUA</td></tr>
 </table>
 <br>
 <p>Quer conversar? Passe na página de <a href="contato.htm">contato</a>.</p>
@@ -375,7 +412,7 @@ listarProjetos("{codigo}");
 
 def pagina_habilidades() -> str:
     return montar("habilidades", "Habilidades", "habilidades", f"""
-<p>Tecnologias com que trabalho. O tamanho da barra mostra o nível de cada uma.</p>
+<p>A stack que eu domino: <b>React, Next.js e TypeScript</b> - do layout ao deploy.</p>
 <table width="100%" border="0" cellspacing="0" cellpadding="8" class="caixa">
 <tr><td>
 <script language="JavaScript" type="text/javascript">
@@ -386,7 +423,7 @@ escreverHabilidades();
 {NOSCRIPT}
 </td></tr>
 </table>
-<p class="pequeno"><font color="#666666">Os níveis ainda serão preenchidos. [preencher]</font></p>
+<p class="pequeno"><font color="#666666">27 ferramentas em 6 categorias. A base é React, Next.js e TypeScript - do layout ao deploy.</font></p>
 
 <span class="titulo">Formação e certificações</span><br><br>
 <table width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#808080">
@@ -410,26 +447,22 @@ def secao_cv(titulo: str, corpo: str) -> str:
 def pagina_curriculo() -> str:
     projetos = "<br>\n".join(
         f"{n} - <a href=\"{l}\" target=\"_blank\">{l}</a>"
-        for n, l in (
-            ("A Plus Epoxy", "https://aplusepoxy.com"),
-            ("Boston Epoxy", "https://bostonepoxyinc.com"),
-            ("Universal Roofing Solutions", "https://universalroofingsolutions.com"),
-        )
+        for n, l in PROJETOS
     )
     corpo = "\n".join([
         secao_cv("Dados pessoais", """<table border="0" cellspacing="0" cellpadding="2">
 <tr><td width="80"><b>Nome:</b></td><td>Everton Ceciliano</td></tr>
 <tr><td><b>Cidade:</b></td><td>Botucatu - SP</td></tr>
-<tr><td><b>E-mail:</b></td><td>[preencher]</td></tr>
-<tr><td><b>LinkedIn:</b></td><td>[preencher]</td></tr>
-<tr><td><b>GitHub:</b></td><td>[preencher]</td></tr>
+<tr><td><b>E-mail:</b></td><td>""" + EMAIL + """</td></tr>
+<tr><td><b>LinkedIn:</b></td><td>""" + LINKEDIN + """</td></tr>
+<tr><td><b>GitHub:</b></td><td>""" + GITHUB + """</td></tr>
 </table>"""),
         secao_cv("Objetivo", "Desenvolvedor Full-Stack."),
-        secao_cv("Resumo", "[preencher: resumo em 2 ou 3 frases]"),
+        secao_cv("Resumo", RESUMO),
         secao_cv("Formação", "Análise e Desenvolvimento de Sistemas - FATEC Botucatu ([preencher ano])"),
         secao_cv("Certificações", "AWS Cloud Practitioner ([preencher ano])"),
-        secao_cv("Experiência profissional", "[preencher]"),
-        secao_cv("Habilidades", "React, Next.js, Node.js, TypeScript, AWS"),
+        secao_cv("Experiência profissional", "Desenvolvimento de sites institucionais, e-commerce, landing pages e marketplaces para clientes no Brasil e nos EUA (veja os projetos abaixo). [preencher: empresas e períodos]"),
+        secao_cv("Habilidades", "<b>Front-end:</b> HTML, CSS, JavaScript, TypeScript, React, Next.js, Tailwind CSS, Bootstrap, Axios, TanStack Query<br><b>Back-end:</b> Node.js, Supabase, Stripe<br><b>Banco de dados:</b> MySQL, PostgreSQL, MongoDB<br><b>Mobile:</b> React Native, Expo, SwiftUI<br><b>Motion:</b> GSAP, Lenis, WebGL<br><b>DevOps:</b> Docker, Vercel, Git, GitHub, GitLab"),
         secao_cv("Projetos", projetos),
     ])
     return montar("curriculo", "Currículo", "curriculo", f"""
@@ -497,9 +530,7 @@ abaixo ou mande um e-mail.</p>
 <table width="100%" border="0" cellspacing="0" cellpadding="6" class="caixabranca">
 <tr><td>
 <img src="imagens/email.gif" width="32" height="22" border="0" alt="E-mail" align="absmiddle">
-<b>E-mail:</b> [preencher]<br><br>
-<b>LinkedIn:</b> [preencher]<br>
-<b>GitHub:</b> [preencher]
+{links_contato("<br>\n")}
 </td></tr>
 </table>
 <br>

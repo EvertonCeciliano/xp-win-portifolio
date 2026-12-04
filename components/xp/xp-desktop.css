@@ -74,7 +74,7 @@
   bottom: 38px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 .xp-desktop button.xp-icone,
 .xp-desktop button.xp-icone:hover,
@@ -83,8 +83,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  width: 78px;
+  gap: 4px;
+  width: 92px;
   min-width: 0;
   min-height: 0;
   padding: 2px;
@@ -94,12 +94,12 @@
   box-shadow: none;
   outline: none;
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   cursor: default;
 }
 .xp-icone span {
   padding: 1px 3px;
-  line-height: 13px;
+  line-height: 14px;
   text-align: center;
   text-shadow: 1px 1px 1px #000, 0 0 2px rgba(0, 0, 0, .6);
 }
@@ -107,7 +107,7 @@
   background: #316ac5;
   text-shadow: none;
 }
-.xp-desktop button.xp-icone.xp-selecionado img {
+.xp-desktop button.xp-icone.xp-selecionado .xp-png {
   opacity: .65;
 }
 .xp-png {
@@ -633,4 +633,579 @@
   color: #fff;
   font-size: 18px;
   letter-spacing: .3px;
+}
+
+/* ------------------------------------------------------------------ Jogo (iframe, teste local) */
+.xp-jogo {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 0 3px;
+  background: #000;
+  overflow: hidden;
+}
+.xp-jogo iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+}
+/* janela inativa: o clique cai nesta capa (e não dentro do iframe), então a janela vem para a frente */
+.xp-janela-inativa .xp-jogo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* ------------------------------------------------------------------ Windows Media Player */
+/* Skin do WMP do Windows XP (modo completo). Medidas em px dentro de uma janela de 760 × 410. */
+
+.xp-desktop .xp-janela-skin {
+  position: absolute;
+  pointer-events: none; /* o retângulo é transparente: só as peças do skin recebem clique */
+}
+.xp-desktop .wmp {
+  position: absolute;
+  inset: 0;
+  color: #fff;
+  font-family: Verdana, Tahoma, sans-serif;
+  font-size: 11px;
+  user-select: none;
+}
+.xp-desktop .wmp > * {
+  position: absolute;
+  pointer-events: auto;
+}
+/* mesma especificidade dos estados do XP.css (button:not(:disabled):hover etc.) e vem depois:
+   ganha deles sem passar por cima das classes de cada botão abaixo */
+.xp-desktop .wmp button {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  outline: none;
+  cursor: pointer;
+}
+.xp-desktop .wmp button:focus-visible {
+  outline: 1px dotted #fff;
+}
+
+/* moldura prateada (atrás da tela e da lista) */
+.wmp-corpo {
+  left: 92px;
+  top: 12px;
+  width: 666px;
+  height: 352px;
+  border: 1px solid #5f78b3;
+  border-radius: 18px 4px 6px 6px;
+  background: linear-gradient(180deg, #f4f7fd 0, #dbe4f5 6%, #c3d1ee 50%, #aebfe5 100%);
+  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #93a8d6, 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+/* barra de cima da lista: mais alta que a moldura */
+.wmp-cabeca-lista {
+  left: 520px;
+  top: 0;
+  width: 238px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px 0 6px;
+  border: 1px solid #5f78b3;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, #f4f7fd, #d6e0f3);
+  box-shadow: inset 1px 1px 0 #fff;
+  touch-action: none;
+}
+.wmp-combo {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 19px;
+  padding-left: 3px;
+  border: 1px solid #7f9db9;
+  background: #fff;
+  color: #000;
+  font-family: Tahoma, Verdana, sans-serif;
+}
+.wmp-combo span {
+  flex: 1;
+}
+.wmp-combo i {
+  align-self: stretch;
+  width: 16px;
+  margin: 1px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #c6d8fc, #8fb0f2) center / 100% 100%;
+  position: relative;
+}
+.wmp-combo i::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 6px;
+  border-style: solid;
+  border-width: 4px 4px 0;
+  border-color: #4d6185 transparent transparent;
+}
+.xp-desktop .wmp .wmp-janela-bt {
+  width: 14px;
+  height: 14px;
+  display: grid;
+  place-items: center;
+  color: #5d74a8;
+}
+.xp-desktop .wmp .wmp-janela-bt:hover {
+  color: #1d3f91;
+}
+
+/* barra de cima da tela, com os botões redondos */
+.wmp-topo {
+  left: 98px;
+  top: 13px;
+  width: 422px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 4px;
+  touch-action: none;
+}
+.wmp-topo-espaco {
+  flex: 1;
+}
+.xp-desktop .wmp .wmp-redondo {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #6b82b8;
+  background: radial-gradient(circle at 40% 30%, #ffffff, #d5def0 55%, #9fb1d8);
+  color: #2c4a8e;
+}
+.xp-desktop .wmp .wmp-redondo:hover {
+  background: radial-gradient(circle at 40% 30%, #ffffff, #e6eefc 55%, #b3c6ec);
+}
+.xp-desktop .wmp .wmp-redondo.wmp-ligado {
+  background: radial-gradient(circle at 40% 30%, #c7dbff, #6f96e2 55%, #2d58b8);
+  border-color: #23418a;
+  color: #fff;
+}
+.xp-desktop .wmp .wmp-redondo.wmp-azul {
+  background: radial-gradient(circle at 40% 30%, #a9c6ff, #3f6fd6 55%, #1d3f9a);
+  border-color: #1a3478;
+}
+
+/* tela preta: cabeçalho, visualização e linha de baixo */
+.wmp-tela {
+  left: 98px;
+  top: 32px;
+  width: 422px;
+  height: 310px;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  border: 1px solid #44527a;
+}
+.wmp-cabecalho {
+  display: flex;
+  flex-direction: column;
+  padding: 3px 8px 4px;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.wmp-cabecalho span {
+  font-size: 13px;
+  color: #e9edf5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wmp-cabecalho b {
+  font-size: 17px;
+  font-weight: bold;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wmp-visual {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 2px;
+}
+.wmp-visual canvas,
+.wmp-visual video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  object-fit: contain;
+}
+.wmp-tela-base {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 4px;
+}
+.wmp-tela-base b {
+  flex: 1;
+  margin-left: 8px;
+  font-size: 11px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.xp-desktop .wmp .wmp-mini {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #9aa3b5, #4f5768 70%);
+}
+.xp-desktop .wmp .wmp-mini:hover {
+  background: radial-gradient(circle at 40% 30%, #c3cad8, #6b7488 70%);
+}
+.wmp-tela-cheia {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 16px;
+  border-radius: 8px;
+  background: radial-gradient(circle at 40% 30%, #6f7890, #2d3342 70%);
+}
+
+/* lista de reprodução preta, texto verde */
+.wmp-lista {
+  left: 526px;
+  top: 32px;
+  width: 226px;
+  height: 310px;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  border: 1px solid #44527a;
+}
+.wmp-lista ol {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  padding: 3px 0;
+  list-style: none;
+  font-family: Tahoma, Verdana, sans-serif;
+}
+.wmp-lista li {
+  display: flex;
+  gap: 6px;
+  padding: 1px 5px;
+  color: #2fbf2f;
+  cursor: default;
+}
+.wmp-lista li:focus {
+  outline: none;
+}
+.wmp-lista li.wmp-sel {
+  background: #123812;
+}
+.wmp-lista li.wmp-atual {
+  color: #58ff58;
+}
+.wmp-faixa {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wmp-lista-base {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 5px 4px;
+  font-family: Tahoma, Verdana, sans-serif;
+}
+.xp-desktop .wmp .wmp-abrir {
+  color: #8fa3c9;
+  text-decoration: underline;
+}
+.xp-desktop .wmp .wmp-abrir:hover {
+  color: #fff;
+}
+
+/* linha de status verde */
+.wmp-status {
+  left: 98px;
+  top: 343px;
+  width: 654px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 14px;
+  background: #000;
+  border: 1px solid #44527a;
+  border-top: 0;
+}
+.wmp-status b {
+  flex: 1;
+  color: #2fd12f;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wmp-status span {
+  color: #2fd12f;
+  font-weight: bold;
+}
+
+/* barra prateada de baixo, à direita */
+.wmp-base-dir {
+  left: 410px;
+  top: 360px;
+  width: 348px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 0 22px;
+  border: 1px solid #5f78b3;
+  border-top: 0;
+  border-radius: 0 0 6px 4px;
+  background: linear-gradient(180deg, #c3d1ee, #e8eef9 40%, #c8d5ef);
+  touch-action: none;
+}
+.wmp-quadrado {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 16px;
+  border: 1px solid #7a8fbe;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fff, #cdd9f0);
+}
+.wmp-redimensionar {
+  align-self: flex-end;
+  width: 11px;
+  height: 11px;
+  margin-bottom: 2px;
+  background: radial-gradient(circle, #7d8fb9 0.8px, transparent 1.2px) 0 0 / 4px 4px;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+/* cápsula de controles (embaixo, à esquerda) */
+.wmp-pod {
+  left: 92px;
+  top: 358px;
+  width: 336px;
+  height: 50px;
+  border: 1px solid #4d68ac;
+  border-top: 0;
+  border-radius: 0 0 26px 40px / 0 0 30px 48px;
+  background: linear-gradient(180deg, #a9bde6 0, #8aa5dd 35%, #6e8fd2 100%);
+  box-shadow: inset 0 -1px 0 #4d68ac, inset 0 2px 2px rgba(255, 255, 255, 0.35), 0 2px 4px rgba(0, 0, 0, 0.35);
+  touch-action: none;
+}
+.xp-desktop .wmp .wmp-play {
+  position: absolute;
+  left: 54px;
+  top: 1px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid #3f5ea6;
+  background: radial-gradient(circle at 40% 32%, #ffffff, #e4eaf6 45%, #aebcd9 85%);
+  box-shadow: 0 0 0 2px #c4d3f0, 0 2px 4px rgba(0, 0, 0, 0.45);
+  display: grid;
+  place-items: center;
+}
+.xp-desktop .wmp .wmp-play:hover {
+  background: radial-gradient(circle at 40% 32%, #ffffff, #f1f5fc 45%, #c3d0ea 85%);
+}
+.xp-desktop .wmp .wmp-play:active {
+  background: radial-gradient(circle at 50% 50%, #c9d4ea, #9babcd);
+}
+.wmp-play i {
+  display: block;
+  margin-left: 4px;
+  border-style: solid;
+  border-width: 9px 0 9px 14px;
+  border-color: transparent transparent transparent #2e4a8c;
+}
+.wmp-play.wmp-pausa i {
+  margin-left: 0;
+  width: 12px;
+  height: 15px;
+  border: 0;
+  border-left: 4px solid #2e4a8c;
+  border-right: 4px solid #2e4a8c;
+}
+.xp-desktop .wmp .wmp-parar {
+  position: absolute;
+  left: 104px;
+  top: 12px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid #3f5ea6;
+  background: radial-gradient(circle at 40% 32%, #ffffff, #e4eaf6 45%, #aebcd9 85%);
+  box-shadow: 0 0 0 1px #c4d3f0, 0 1px 3px rgba(0, 0, 0, 0.4);
+  display: grid;
+  place-items: center;
+}
+.wmp-parar i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  background: #2e4a8c;
+}
+.wmp-seta-busca {
+  position: absolute;
+  top: 7px;
+}
+.wmp-seta-busca.wmp-esq {
+  left: 140px;
+}
+.wmp-seta-busca.wmp-dir {
+  left: 312px;
+}
+.xp-desktop .wmp .wmp-pilula {
+  position: absolute;
+  top: 27px;
+  width: 30px;
+  height: 15px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px solid #3f5ea6;
+  background: linear-gradient(180deg, #ffffff, #d5def0 55%, #b2c2e3);
+  color: #2e4a8c;
+}
+.xp-desktop .wmp .wmp-pilula:hover {
+  background: linear-gradient(180deg, #ffffff, #e6edfa 55%, #c4d3ef);
+}
+.xp-desktop .wmp .wmp-pilula:active {
+  background: linear-gradient(180deg, #b2c2e3, #d5def0);
+}
+.xp-desktop .wmp .wmp-ant {
+  left: 140px;
+}
+.xp-desktop .wmp .wmp-prox {
+  left: 172px;
+}
+.xp-desktop .wmp .wmp-som {
+  left: 212px;
+}
+.xp-desktop .wmp .wmp-som.wmp-mudo {
+  color: #b02a2a;
+}
+
+.wmp-barra {
+  position: absolute;
+  height: 12px;
+  cursor: pointer;
+  touch-action: none;
+}
+.wmp-barra:focus {
+  outline: none;
+}
+.wmp-busca {
+  left: 158px;
+  top: 5px;
+  width: 150px;
+}
+.wmp-volume {
+  left: 250px;
+  top: 29px;
+  width: 64px;
+}
+.wmp-trilho {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background: #3c4f80;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+}
+.wmp-preenchido {
+  height: 100%;
+  background: linear-gradient(180deg, #9cff9c, #22b322);
+}
+.wmp-pegador {
+  position: absolute;
+  top: 0;
+  width: 9px;
+  height: 12px;
+  margin-left: -4.5px;
+  border-radius: 3px;
+  border: 1px solid #4a5f92;
+  background: linear-gradient(180deg, #ffffff, #c9d3e8);
+}
+
+/* barra de recursos azul (esquerda) */
+.wmp-tarefas {
+  left: 0;
+  top: 36px;
+  width: 104px;
+  height: 300px;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0 0 0;
+  border: 1px solid #2f4f9f;
+  border-right: 0;
+  border-radius: 26px 0 0 20px;
+  background: linear-gradient(90deg, #8eaaec 0, #6588dc 10%, #4d72cc 60%, #4268c2 100%);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.55), 0 2px 4px rgba(0, 0, 0, 0.35);
+  touch-action: none;
+}
+.wmp-tarefas > span:not(.wmp-pegador-tarefas) {
+  margin: 0 6px 0 8px;
+  padding: 4px 4px 5px;
+  border-bottom: 1px solid rgba(190, 210, 250, 0.55);
+  font-weight: bold;
+  font-size: 11px;
+  line-height: 1.15;
+  text-shadow: 0 1px 1px rgba(20, 40, 100, 0.6);
+  cursor: pointer;
+}
+.wmp-tarefas > span:not(.wmp-pegador-tarefas):hover {
+  color: #ffe58a;
+}
+.wmp-tarefas .wmp-tarefa-ativa {
+  margin-left: 2px !important;
+  padding-left: 10px !important;
+  border-radius: 4px 0 0 4px;
+  background: linear-gradient(90deg, #2b4ea6, #3a60bd 70%, rgba(58, 96, 189, 0));
+}
+.wmp-pegador-tarefas {
+  position: absolute;
+  right: -6px;
+  top: 104px;
+  width: 10px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  border: 1px solid #2f4f9f;
+  background: linear-gradient(90deg, #9cb6ee, #5a7fd6);
+}
+.wmp-bandeira {
+  position: absolute;
+  left: 38px;
+  bottom: 12px;
 }

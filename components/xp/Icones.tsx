@@ -17,6 +17,7 @@ const TAMANHOS: Record<string, number[]> = {
   wordpad: [16, 32, 48],
   logoff: [16, 24, 32, 48],
   desligar: [16, 24, 32, 48],
+  jogo: [16, 32, 48],
 };
 
 function Png({ nome, tamanho }: { nome: string; tamanho: number }) {
@@ -68,6 +69,33 @@ export function IconeAviso({ tamanho = 32 }: P) {
   );
 }
 
+/** Windows Media Player: disco azul com o botão laranja de tocar. */
+export function IconeMediaPlayer({ tamanho = 32 }: P) {
+  return (
+    <svg width={tamanho} height={tamanho} viewBox="0 0 32 32" aria-hidden="true" className="xp-png">
+      <defs>
+        <radialGradient id="xp-wmp-ic-azul" cx="38%" cy="30%" r="80%">
+          <stop offset="0" stopColor="#bfe0ff" />
+          <stop offset=".45" stopColor="#3f86e0" />
+          <stop offset="1" stopColor="#123d8a" />
+        </radialGradient>
+        <radialGradient id="xp-wmp-ic-laranja" cx="38%" cy="30%" r="80%">
+          <stop offset="0" stopColor="#ffe2a0" />
+          <stop offset=".5" stopColor="#f39219" />
+          <stop offset="1" stopColor="#b0480a" />
+        </radialGradient>
+      </defs>
+      <circle cx="16" cy="16" r="14.5" fill="url(#xp-wmp-ic-azul)" stroke="#0e2f6e" />
+      <circle cx="16" cy="16" r="9.5" fill="url(#xp-wmp-ic-laranja)" stroke="#8a3a08" strokeWidth=".8" />
+      <path d="M13.2 10.8v10.4l8.6-5.2z" fill="#fff" />
+      <path d="M6 11a11 11 0 0 1 8-6" stroke="#fff" strokeOpacity=".55" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Jogo (teste local): imagem do usuário, em public/xp/icones/jogo-*.png (fora do git). */
+export const IconeJogo = ({ tamanho = 32 }: P) => <Png nome="jogo" tamanho={tamanho} />;
+
 /** Ícone de cada janela (área de trabalho, barra de título e barra de tarefas). */
 export function IconeJanela({ id, tamanho = 32 }: { id: JanelaId; tamanho?: number }) {
   switch (id) {
@@ -79,5 +107,9 @@ export function IconeJanela({ id, tamanho = 32 }: { id: JanelaId; tamanho?: numb
       return <IconeIE tamanho={tamanho} />;
     case "lixeira":
       return <IconeLixeira tamanho={tamanho} />;
+    case "wmp":
+      return <IconeMediaPlayer tamanho={tamanho} />;
+    case "jogo":
+      return <IconeJogo tamanho={tamanho} />;
   }
 }

@@ -1,3 +1,7 @@
 node_modules
 .next
 out
+
+# variáveis locais (ex.: NEXT_PUBLIC_GAME_URL, só para teste): não vão para o git
+.env*.local
+

@@ -2,7 +2,7 @@
 
 import type { RefObject } from "react";
 import type { JanelaId } from "./estado";
-import { IconeComputador, IconeDesligar, IconeDocumentos, IconeIE, IconeLixeira, IconeSair, IconeUsuario } from "./Icones";
+import { IconeComputador, IconeDesligar, IconeDocumentos, IconeIE, IconeLixeira, IconeMediaPlayer, IconeSair, IconeUsuario } from "./Icones";
 
 interface Props {
   menuRef: RefObject<HTMLDivElement | null>;
@@ -27,6 +27,11 @@ export default function MenuIniciar({ menuRef, abrir, fazerLogoff, desligar }: P
               <b>Internet</b>
               <small>Internet Explorer</small>
             </span>
+          </button>
+          <div className="xp-menu-separador" />
+          <button type="button" role="menuitem" className="xp-menu-item" onClick={() => abrir("wmp")}>
+            <IconeMediaPlayer />
+            <b>Windows Media Player</b>
           </button>
           <div className="xp-menu-espaco" />
           <div className="xp-menu-separador" />

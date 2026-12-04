@@ -158,20 +158,12 @@ function listarProjetos(categoria) {
 
 function escreverHabilidades() {
 	var i;
-	document.write('<table border="0" cellpadding="3" cellspacing="0">');
+	document.write('<table width="100%" border="0" cellpadding="4" cellspacing="1" bgcolor="#808080">');
 	for (i = 0; i < habilidades.length; i++) {
 		var h = habilidades[i];
-		document.write('<tr><td width="110"><b>' + h.nome + '</b></td><td>');
-		document.write('<table border="0" cellpadding="0" cellspacing="0" width="302" class="barra"><tr><td background="imagens/barra_fundo.gif">');
-		if (h.nivel >= 0) {
-			document.write('<img src="imagens/barra.gif" width="' + (h.nivel * 3) + '" height="12" border="0" alt="' + h.nivel + '%">');
-		} else {
-			document.write('<img src="imagens/spacer.gif" width="1" height="12" border="0" alt="">');
-		}
-		document.write('</td></tr></table></td><td class="pequeno">');
-		if (h.nivel >= 0) document.write(h.nivel + '%');
-		else document.write('[preencher]');
-		document.write('</td></tr>');
+		var cor = (i % 2 == 0) ? "#FFFFFF" : "#F2F2F2";
+		document.write('<tr bgcolor="' + cor + '"><td width="150" valign="top"><img src="imagens/seta.gif" width="7" height="9" border="0" alt=""> <b>' + h.categoria + '</b></td>');
+		document.write('<td>' + h.ferramentas + '</td></tr>');
 	}
 	document.write('</table>');
 }

@@ -8,27 +8,35 @@ import "./xp/xp-desktop.css";
 
 import { useCallback, useEffect, useReducer, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import BarraTarefas from "./xp/BarraTarefas";
-import { InternetExplorer, Lixeira, MeuComputador, MeusDocumentos } from "./xp/Conteudos";
+import { InternetExplorer, Jogo, Lixeira, MeuComputador, MeusDocumentos } from "./xp/Conteudos";
 import { estadoInicial, janelaAtiva, reducer, type JanelaId } from "./xp/estado";
 import { IconeJanela } from "./xp/Icones";
 import Janela from "./xp/Janela";
+import MediaPlayer from "./xp/MediaPlayer";
 import MenuIniciar from "./xp/MenuIniciar";
 import { corrigirCliques } from "./xp/vidro";
 
 const PAPEL_DE_PAREDE = "/xp/bliss.jpg";
 
+// Jogo (só teste local): o endereço vem SOMENTE de NEXT_PUBLIC_GAME_URL (.env.local).
+// Sem a variável, ou com ela vazia, o ícone não aparece.
+const URL_JOGO = (process.env.NEXT_PUBLIC_GAME_URL ?? "").trim();
+
 const ICONES: { id: JanelaId; rotulo: string }[] = [
   { id: "computador", rotulo: "Meu Computador" },
   { id: "documentos", rotulo: "Meus Documentos" },
   { id: "ie", rotulo: "Internet Explorer" },
+  { id: "wmp", rotulo: "Windows Media Player" },
+  ...(URL_JOGO ? [{ id: "jogo" as const, rotulo: "Vice City" }] : []),
   { id: "lixeira", rotulo: "Lixeira" },
 ];
 
-const CONTEUDO: Record<JanelaId, () => React.ReactNode> = {
+const CONTEUDO: Record<Exclude<JanelaId, "wmp">, () => React.ReactNode> = {
   computador: () => <MeuComputador />,
   documentos: () => <MeusDocumentos />,
   ie: () => <InternetExplorer />,
   lixeira: () => <Lixeira />,
+  jogo: () => <Jogo url={URL_JOGO} />,
 };
 
 /** Área de trabalho no estilo Windows XP. Ocupa a seção inteira da tela do monitor (1120 × ~788). */
@@ -132,16 +140,21 @@ export default function XPDesktop() {
             onKeyDown={(e) => teclaNoIcone(e, id)}
             onFocus={() => setSelecionado(id)}
           >
-            <IconeJanela id={id} />
+            <IconeJanela id={id} tamanho={48} />
             <span>{rotulo}</span>
           </button>
         ))}
       </div>
 
       {estado.ordem.map((id) => (
-        <Janela key={id} janela={estado.janelas[id]} ativa={ativa === id} dispatch={dispatch} area={areaRef}>
-          {CONTEUDO[id]()}
-        </Janela>
+        id === "wmp" ? (
+          // o Media Player tem moldura própria (o skin do WMP do XP)
+          <Janela key={id} janela={estado.janelas[id]} ativa={ativa === id} dispatch={dispatch} area={areaRef} skin={(c) => <MediaPlayer controles={c} />} />
+        ) : (
+          <Janela key={id} janela={estado.janelas[id]} ativa={ativa === id} dispatch={dispatch} area={areaRef}>
+            {CONTEUDO[id]()}
+          </Janela>
+        )
       ))}
 
       {menuAberto ? <MenuIniciar menuRef={menuRef} abrir={abrir} fazerLogoff={fazerLogoff} desligar={desligar} /> : null}

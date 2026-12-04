@@ -21,7 +21,7 @@ ecommerce.htm        Categoria E-commerce          (em construção)
 sistemas.htm         Categoria Sistemas Web        (em construção)
 automacoes.htm       Categoria Automações          (em construção)
 experimentos.htm     Categoria Experimentos        (em construção)
-habilidades.htm      Barras de nível + formação e certificações
+habilidades.htm      Stack por categoria + formação e certificações
 curriculo.htm        Currículo com versão para impressão
 livro.htm            Livro de visitas DEMONSTRATIVO
 contato.htm          Fale Conosco DEMONSTRATIVO
@@ -41,9 +41,9 @@ COMO EDITAR
 -----------
 
 - Projetos e habilidades: js/data.js. Troque cada "[preencher]".
-  Nas habilidades, troque o -1 pelo nível de 0 a 100.
-- Textos com "[preencher]" nas páginas: resumo, foto, linha do tempo,
-  e-mail, LinkedIn, GitHub e experiência profissional.
+  Habilidades: uma linha por categoria, com as ferramentas separadas por vírgula.
+- Textos com "[preencher]" nas páginas: foto, anos da linha do tempo e
+  empresas/períodos da experiência profissional.
 - As páginas e as imagens são geradas por scripts/portfolio-2002/gerar.py
   (Python + Pillow), fora da pasta public. Rodar de novo APAGA esta pasta
   e gera tudo outra vez: edite os textos no gerar.py, ou edite os .htm

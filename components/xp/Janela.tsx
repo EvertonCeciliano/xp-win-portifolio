@@ -7,13 +7,29 @@ import { posicaoReal } from "./vidro";
 
 export const ALTURA_BARRA_TAREFAS = 30;
 
+/** O que uma janela com moldura própria (skin) recebe para se mover, minimizar e fechar. */
+export interface ControlesJanela {
+  /** Espalhe em cada área que arrasta a janela (as barras da moldura). */
+  arrastar: {
+    onPointerDown: (e: ReactPointerEvent<HTMLElement>) => void;
+    onPointerMove: (e: ReactPointerEvent<HTMLElement>) => void;
+    onPointerUp: (e: ReactPointerEvent<HTMLElement>) => void;
+    onPointerCancel: (e: ReactPointerEvent<HTMLElement>) => void;
+  };
+  minimizar: () => void;
+  fechar: () => void;
+  ativa: boolean;
+}
+
 interface Props {
   janela: JanelaEstado;
   ativa: boolean;
   dispatch: Dispatch<Acao>;
   /** A área de trabalho: limita o arrasto e dá a escala da tela. */
   area: RefObject<HTMLDivElement | null>;
-  children: ReactNode;
+  /** Janela sem a moldura do XP: o conteúdo desenha a própria (ex.: Windows Media Player). */
+  skin?: (c: ControlesJanela) => ReactNode;
+  children?: ReactNode;
 }
 
 /**
@@ -29,13 +45,13 @@ function medirArea(el: HTMLElement) {
   return { largura, altura, escala };
 }
 
-export default function Janela({ janela, ativa, dispatch, area, children }: Props) {
+export default function Janela({ janela, ativa, dispatch, area, skin, children }: Props) {
   const arrasto = useRef<{ px: number; py: number; x: number; y: number; escala: number; maxX: number; maxY: number } | null>(null);
   const { id, titulo, maximizada } = janela;
 
-  function iniciarArrasto(e: ReactPointerEvent<HTMLDivElement>) {
+  function iniciarArrasto(e: ReactPointerEvent<HTMLElement>) {
     if (e.button !== 0 || maximizada) return;
-    if ((e.target as HTMLElement).closest(".title-bar-controls")) return;
+    if ((e.target as HTMLElement).closest(".title-bar-controls, button, input, select, [role=slider]")) return;
     const el = area.current;
     if (!el) return;
     const { largura, altura, escala } = medirArea(el);
@@ -53,7 +69,7 @@ export default function Janela({ janela, ativa, dispatch, area, children }: Prop
     e.preventDefault();
   }
 
-  function arrastar(e: ReactPointerEvent<HTMLDivElement>) {
+  function arrastar(e: ReactPointerEvent<HTMLElement>) {
     const a = arrasto.current;
     if (!a) return;
     const p = posicaoReal(e.nativeEvent);
@@ -62,7 +78,7 @@ export default function Janela({ janela, ativa, dispatch, area, children }: Prop
     dispatch({ tipo: "mover", id, x, y });
   }
 
-  function soltar(e: ReactPointerEvent<HTMLDivElement>) {
+  function soltar(e: ReactPointerEvent<HTMLElement>) {
     if (!arrasto.current) return;
     arrasto.current = null;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
@@ -71,6 +87,25 @@ export default function Janela({ janela, ativa, dispatch, area, children }: Prop
   const posicao = maximizada
     ? { left: 0, top: 0, width: "100%", height: `calc(100% - ${ALTURA_BARRA_TAREFAS}px)` }
     : { left: janela.x, top: janela.y, width: janela.largura, height: janela.altura };
+
+  if (skin) {
+    return (
+      <div
+        className={`xp-janela-skin${ativa ? "" : " xp-janela-inativa"}`}
+        role="dialog"
+        aria-label={titulo}
+        style={{ left: janela.x, top: janela.y, width: janela.largura, height: janela.altura, zIndex: janela.z, display: janela.minimizada ? "none" : undefined }}
+        onPointerDown={() => dispatch({ tipo: "focar", id })}
+      >
+        {skin({
+          arrastar: { onPointerDown: iniciarArrasto, onPointerMove: arrastar, onPointerUp: soltar, onPointerCancel: soltar },
+          minimizar: () => dispatch({ tipo: "minimizar", id }),
+          fechar: () => dispatch({ tipo: "fechar", id }),
+          ativa,
+        })}
+      </div>
+    );
+  }
 
   return (
     <div
